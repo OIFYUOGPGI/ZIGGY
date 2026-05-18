@@ -2,7 +2,6 @@ import json
 import time
 import serial
 
-# Dictionary to hold the live counts of your cart items
 cart = {"Chips": 0, "Chocolate": 0, "Juice": 0, "Gum": 0, "Croissant": 0}
 
 FILE_PATH = "/var/www/html/cart.json"
@@ -32,7 +31,6 @@ def display_inventory():
 
 
 if __name__ == "__main__":
-    # Initialize serial connection (change port to '/dev/ttyUSB0' if needed)
     try:
         ser = serial.Serial("/dev/ttyACM0", 9600, timeout=1.0)
         ser.reset_input_buffer()
@@ -42,17 +40,14 @@ if __name__ == "__main__":
 
     print("Raspberry Pi Inventory Tracker Started...")
     
-    # Initialize JSON file with all zeros on startup
     save_cart_to_json()
     display_inventory()
 
     try:
         while True:
             if ser.in_waiting > 0:
-                # Read incoming serial data line and strip formatting characters
                 line = ser.readline().decode("utf-8").strip()
 
-                # Process item addition
                 if line.startswith("ADD:"):
                     item_name = line.split(":", 1)[1]
                     if item_name in cart:
@@ -61,7 +56,6 @@ if __name__ == "__main__":
                         save_cart_to_json()
                         display_inventory()
 
-                # Process item removal
                 elif line.startswith("REMOVE:"):
                     item_name = line.split(":", 1)[1]
                     if item_name in cart and cart[item_name] > 0:
@@ -70,7 +64,6 @@ if __name__ == "__main__":
                         save_cart_to_json()
                         display_inventory()
 
-                # Process a full system reset from the physical button
                 elif "System Reset Successfully." in line:
                     print("[!] System Reset Triggered. Clearing cart values...")
                     for item in cart:
@@ -78,7 +71,6 @@ if __name__ == "__main__":
                     save_cart_to_json()
                     display_inventory()
 
-                # Handle other logs (such as unknown RFID tags or printable receipts)
                 elif line:
                     print(f"[Arduino log]: {line}")
 
