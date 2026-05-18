@@ -74,7 +74,7 @@ if __name__ == "__main__":
                 elif line:
                     print(f"[Arduino log]: {line}")
 
-            time.sleep(0.01)  # Micro-delay to manage CPU load safely
+            time.sleep(0.01) 
 
     except KeyboardInterrupt:
         print("\nStopping tracker script...")
