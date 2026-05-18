@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZIGGY Smart Cart</title>
+  <style>
+    :root {
+      --primary: #00ff88;
+      --bg: #0f172a;
+      --panel: #161e2e;
+      --card: #1e293b;
+      --border: #334155;
+      --muted: #94a3b8;
+      --text: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 80px 1fr 360px;
+    }
+
+    .sidebar {
+      background: #05070d;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-logo {
+      color: var(--primary);
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .main-content {
+      padding: 28px;
+      overflow-y: auto;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+    }
+
+    .accent {
+      color: var(--primary);
+      font-weight: 400;
+    }
+
+    #item-count {
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 18px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .product-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+    }
+
+    .product-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #020617;
+      display: block;
+    }
+
+    .product-card h3 {
+      margin: 14px 0 6px;
+      font-size: 17px;
+    }
+
+    .price {
+      color: var(--primary);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .qty-badge {
+      display: inline-block;
+      margin-left: 6px;
+      background: var(--primary);
+      color: #020617;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .checkout-panel {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .checkout-panel h2 {
+      margin: 0 0 18px;
+    }
+
+    .bill-details {
+      flex: 1;
+    }
+
+    .bill-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-size: 15px;
+    }
+
+    .bill-line strong {
+      color: var(--text);
+    }
+
+    .total-section {
+      border-top: 2px dashed var(--border);
+      padding-top: 20px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .total-label {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    #grand-total {
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .pay-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #020617;
+      padding: 18px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 14px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: 64px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .checkout-panel {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .header-top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      #item-count {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="sidebar">
+    <div class="brand-logo">Z</div>
+  </nav>
+
+  <main class="main-content">
+    <div class="header-top">
+      <h1>ZIGGY <span class="accent">Smart Cart</span></h1>
+      <div id="item-count">0 Items in Cart</div>
+    </div>
+
+    <div class="items-grid" id="grid-container"></div>
+  </main>
+
+  <aside class="checkout-panel">
+    <h2>Order Summary</h2>
+    <div class="bill-details" id="bill-container"></div>
+
+    <div class="total-section">
+      <div class="total-row">
+        <span class="total-label">Total Bill</span>
+        <span id="grand-total">$0.00</span>
+      </div>
+      <button class="pay-btn">PAY NOW</button>
+      <p class="footer-note">ZIGGY AUTONOMOUS SYSTEMS v2.0</p>
+    </div>
+  </aside>
+
+  <script>
+    const products = [
+      { name: "Chocolate", price: 8.00, qty: 0, img: "/images/chocolate.jpg" },
+      { name: "Chips", price: 5.00, qty: 0, img: "/images/chips.jpg" },
+      { name: "Juice", price: 4.50, qty: 0, img: "/images/Juice.jpg" },
+      { name: "Croissant", price: 9.50, qty: 0, img: "/images/croissant.jpg" },
+      { name: "Gum", price: 2.50, qty: 0, img: "/images/gum.jpg" }
+    ];
+
+    function renderCart() {
+      const grid = document.getElementById("grid-container");
+      const bill = document.getElementById("bill-container");
+      let total = 0;
+      let totalQty = 0;
+
+      grid.innerHTML = "";
+      bill.innerHTML = "";
+
+      products.forEach((item) => {
+        const subtotal = item.price * item.qty;
+        total += subtotal;
+        totalQty += item.qty;
+
+        // Wrap the HTML updates inside a condition checking if quantity is greater than 0
+        if (item.qty > 0) {
+          grid.innerHTML += `
+            <div class="product-card">
+              <img src="${item.img}" alt="${item.name}">
+              <h3>${item.name}<span class="qty-badge">x${item.qty}</span></h3>
+              <div class="price">$${item.price.toFixed(2)}</div>
+            </div>
+          `;
+
+          bill.innerHTML += `
+            <div class="bill-line">
+              <span>${item.name} x${item.qty}</span>
+              <strong>$${subtotal.toFixed(2)}</strong>
+            </div>
+          `;
+        }
+      });
+
+      document.getElementById("grand-total").innerText = `$${total.toFixed(2)}`;
+      document.getElementById("item-count").innerText = `${totalQty} Items in Cart`;
+    }
+
+    function fetchCartData() {
+      fetch(`/cart.json?t=${new Date().getTime()}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("JSON file not ready or accessible yet.");
+          }
+          return response.json();
+        })
+        .then(jsonData => {
+          products.forEach(product => {
+            if (jsonData[product.name] !== undefined) {
+              product.qty = jsonData[product.name];
+            }
+          });
+          renderCart();
+        })
+        .catch(error => console.error("Error reading updated cart data:", error));
+    }
+
+    window.onload = function() {
+      fetchCartData();
+      setInterval(fetchCartData, 1000);
+    };
+  </script>
+</body>
+</html>
